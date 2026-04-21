@@ -1,0 +1,39 @@
+{
+  "name": "vision-mcp",
+  "version": "0.1.0",
+  "description": "MCP server providing multimodal vision capabilities via OpenAI-compatible APIs",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "vision-mcp": "./dist/index.js"
+  },
+  "scripts": {
+    "build": "tsc",
+    "dev": "tsc --watch",
+    "start": "node dist/index.js",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "mcp",
+    "vision",
+    "multimodal",
+    "openai",
+    "image-analysis"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.12.1",
+    "dotenv": "^16.4.7",
+    "openai": "^4.86.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.17",
+    "typescript": "^5.8.2",
+    "vitest": "^3.0.9"
+  },
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}
