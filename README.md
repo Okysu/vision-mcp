@@ -2,7 +2,7 @@
 
 一个基于 MCP（Model Context Protocol）的多模态视觉服务，为不具备原生视觉能力的编码模型补充“看图”能力。
 
-它通过 **OpenAI SDK + OpenAI-compatible API** 对接支持视觉的模型厂商，把截图、技术图、图表和视频帧转换为高质量文本结果，供 Cursor、Claude Code、Cline 或其他 MCP 客户端继续推理和编码。
+它通过 **OpenAI SDK + OpenAI-compatible API** 对接支持视觉的模型厂商，把截图、技术图、图表和视频帧转换为高质量文本结果，供 Cursor、Claude Code、Cline、VS Code Copilot 或其他 MCP 客户端继续推理和编码。
 
 ## 功能概览
 
@@ -25,28 +25,138 @@
 - `video_analysis`
   - 支持本地视频分析；当 provider 声明支持原生视频时发送 `video_url`，否则自动 fallback 为关键帧抽取
 
-## 工作原理
+## 通过 npx 使用（无需 clone 仓库）
 
-1. MCP 客户端调用工具并传入图片 URL、本地文件路径或视频路径
-2. `vision-mcp` 读取图像/视频，必要时将视频抽取为首/中/尾关键帧
-3. 使用专用提示词调用 OpenAI-compatible 多模态模型
-4. 将模型输出包装成标准 MCP 文本结果返回给编码模型
+vision-mcp 已发布到 npm，你可以不 clone 仓库，直接通过 `npx` 一键运行：
 
-## 安装
+```bash
+npx -y vision-mcp
+```
+
+在 MCP 客户端中配置：
+
+### VS Code Copilot
+
+```json
+{
+  "servers": {
+    "visionMcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "vision-mcp"]
+    }
+  },
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "api-key",
+      "description": "Vision API Key",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "api-base-url",
+      "description": "API Base URL",
+      "password": false
+    },
+    {
+      "type": "promptString",
+      "id": "model",
+      "description": "Vision Model Name",
+      "password": false
+    }
+  ]
+}
+```
+
+或在项目中的 `.vscode/mcp.json` 里配置并直接指定环境变量：
+
+```json
+{
+  "servers": {
+    "visionMcp": {
+      "type": "stdio",
+      "command": "npx",
+      "args": ["-y", "vision-mcp"],
+      "env": {
+        "VISION_API_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "VISION_API_KEY": "你的 Key",
+        "VISION_MODEL": "qwen3.6-plus",
+        "VISION_SUPPORTS_NATIVE_VIDEO": "true"
+      }
+    }
+  }
+}
+```
+
+### Cursor (`.cursor/mcp.json`)
+
+```json
+{
+  "mcpServers": {
+    "vision-mcp": {
+      "command": "npx",
+      "args": ["-y", "vision-mcp"],
+      "env": {
+        "VISION_API_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "VISION_API_KEY": "YOUR_API_KEY",
+        "VISION_MODEL": "qwen3.6-plus",
+        "VISION_SUPPORTS_NATIVE_VIDEO": "true"
+      }
+    }
+  }
+}
+```
+
+### Claude Code
+
+```json
+{
+  "mcpServers": {
+    "vision-mcp": {
+      "command": "npx",
+      "args": ["-y", "vision-mcp"],
+      "env": {
+        "VISION_API_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "VISION_API_KEY": "YOUR_API_KEY",
+        "VISION_MODEL": "qwen3.6-plus"
+      }
+    }
+  }
+}
+```
+
+### Cline
+
+```json
+{
+  "mcpServers": {
+    "vision-mcp": {
+      "command": "npx",
+      "args": ["-y", "vision-mcp"],
+      "env": {
+        "VISION_API_BASE_URL": "https://dashscope.aliyuncs.com/compatible-mode/v1",
+        "VISION_API_KEY": "YOUR_API_KEY",
+        "VISION_MODEL": "qwen3.6-plus"
+      }
+    }
+  }
+}
+```
+
+> **Windows 用户注意**：如果 MCP 客户端无法正确解析 `npx` 命令，可改用：
+> ```json
+> {
+>   "command": "cmd",
+>   "args": ["/c", "npx", "-y", "vision-mcp"]
+> }
+> ```
+
+## 本地开发模式
 
 ```bash
 npm install
-```
-
-构建：
-
-```bash
 npm run build
-```
-
-启动（stdio transport）：
-
-```bash
 npm start
 ```
 
@@ -96,68 +206,6 @@ VISION_TIMEOUT=60000
   - `ffmpeg`
   - `ffprobe`
 
-## MCP 客户端配置示例
-
-### Cursor (`.cursor/mcp.json`)
-
-```json
-{
-  "mcpServers": {
-    "vision-mcp": {
-      "command": "node",
-      "args": ["/absolute/path/to/vision-mcp/dist/index.js"],
-      "env": {
-        "VISION_API_BASE_URL": "https://api.openai.com",
-        "VISION_API_KEY": "YOUR_API_KEY",
-        "VISION_MODEL": "gpt-4o",
-        "VISION_SUPPORTS_NATIVE_VIDEO": "false",
-        "VISION_MAX_IMAGES_PER_REQUEST": "10",
-        "VISION_IMAGE_DETAIL": "auto",
-        "VISION_TIMEOUT": "60000"
-      }
-    }
-  }
-}
-```
-
-### Claude Code
-
-可按 Claude Code 的 MCP server 配置方式添加：
-
-```json
-{
-  "mcpServers": {
-    "vision-mcp": {
-      "command": "node",
-      "args": ["/absolute/path/to/vision-mcp/dist/index.js"],
-      "env": {
-        "VISION_API_BASE_URL": "https://api.openai.com",
-        "VISION_API_KEY": "YOUR_API_KEY",
-        "VISION_MODEL": "gpt-4o"
-      }
-    }
-  }
-}
-```
-
-### Cline
-
-```json
-{
-  "mcpServers": {
-    "vision-mcp": {
-      "command": "node",
-      "args": ["/absolute/path/to/vision-mcp/dist/index.js"],
-      "env": {
-        "VISION_API_BASE_URL": "https://api.openai.com",
-        "VISION_API_KEY": "YOUR_API_KEY",
-        "VISION_MODEL": "gpt-4o"
-      }
-    }
-  }
-}
-```
-
 ## 各工具输入摘要
 
 | Tool | 主要参数 |
@@ -173,11 +221,23 @@ VISION_TIMEOUT=60000
 
 ## 视频能力说明
 
-当前 `video_analysis` 采用兼容模式：
-
 - `VISION_SUPPORTS_NATIVE_VIDEO=false` 时：默认从本地视频提取关键帧（首 / 中 / 尾），并将关键帧作为多张图片送入视觉模型分析
 - `VISION_SUPPORTS_NATIVE_VIDEO=true` 时：直接把本地视频编码为带 MIME 的 Base64 Data URL，并按 provider 扩展格式发送 `video_url`
 - 当前 native video 分支是为 OpenAI-compatible provider 扩展（如 DashScope/Bailian 的 `video_url`）准备的，不代表标准 OpenAI 官方 schema 原生支持视频
+
+## VS Code Copilot 中使用技巧
+
+在非视觉模型下使用 Copilot Chat + vision-mcp 时：
+
+1. **不要在 Chat 里粘贴图片**（模型看不了）
+2. 将图片保存到本地目录
+3. 在 Chat 中用**文件路径**显式调用工具：
+
+```text
+请用 extract_text_from_screenshot 工具处理 C:/path/to/screenshot.png
+```
+
+Copilot 会将文件路径传给 vision-mcp，由 vision-mcp 读取文件并调用视觉模型。
 
 ## 开发
 
@@ -211,6 +271,10 @@ npm test
 - 检查 `VISION_API_KEY`
 - 检查 `VISION_API_BASE_URL` 是否与厂商要求匹配
 - 检查 `VISION_MODEL` 是否存在并具备视觉能力
+
+### 图片文件不存在或路径错误
+
+vision-mcp 接受相对路径（相对于当前工作目录）和绝对路径。请确保路径正确，建议使用绝对路径。
 
 ## 许可证
 

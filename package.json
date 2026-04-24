@@ -12,14 +12,31 @@
     "dev": "tsc --watch",
     "start": "node dist/index.js",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "prepublishOnly": "tsc"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    ".env.example"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Okysu/vision-mcp.git"
+  },
+  "homepage": "https://github.com/Okysu/vision-mcp#readme",
+  "bugs": {
+    "url": "https://github.com/Okysu/vision-mcp/issues"
   },
   "keywords": [
     "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "vision",
     "multimodal",
     "openai",
-    "image-analysis"
+    "image-analysis",
+    "copilot"
   ],
   "license": "MIT",
   "dependencies": {
